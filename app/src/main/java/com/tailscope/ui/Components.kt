@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -127,10 +126,10 @@ fun CoinRow(
         }
         IconButton(onClick = onToggleWatch) {
             Icon(
-                imageVector = if (isWatched) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                imageVector = Icons.Filled.Star,
                 contentDescription = if (isWatched) "Remove from watchlist" else "Add to watchlist",
                 tint = if (isWatched) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
             )
         }
     }
