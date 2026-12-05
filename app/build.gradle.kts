@@ -35,7 +35,7 @@ android {
         // app itself contains NO API key). Override with
         // -Ptailscope.proxyBaseUrl=https://your-proxy/ at build time.
         val proxyBaseUrl = (project.findProperty("tailscope.proxyBaseUrl") as String?)
-            ?: "http://10.0.2.2:8787/"
+            ?: "https://tailscope-proxy.onrender.com/"
         buildConfigField("String", "PROXY_BASE_URL", "\"$proxyBaseUrl\"")
     }
 

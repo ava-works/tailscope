@@ -67,7 +67,7 @@ whitelist of Pro API endpoints. Exact endpoints used by the app
 **Key hygiene:** the CoinGecko API key never ships in the APK and is
 never committed to this repo. The app is built with only a proxy base
 URL (`PROXY_BASE_URL` BuildConfig field, Gradle property
-`tailscope.proxyBaseUrl`, default `http://10.0.2.2:8787/`). The proxy
+`tailscope.proxyBaseUrl`, default `https://tailscope-proxy.onrender.com/`). The proxy
 (`proxy/` in the project workspace) holds the key in its environment,
 adds the `x-cg-pro-api-key` header, whitelists only the endpoints
 above, and caches briefly (markets 60 s) to protect the rate limit.
