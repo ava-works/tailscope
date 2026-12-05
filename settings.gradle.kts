@@ -1,5 +1,8 @@
 pluginManagement {
     repositories {
+        // Local offline mirror (VM: Java TLS through the egress proxy stalls;
+        // artifacts are curl-downloaded into this file repo — see build-tools/mirror_loop.py)
+        maven { url = uri("file:///home/hatch/workspace/superteam/long-tail-seeker/local-maven") }
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
@@ -17,6 +20,8 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // Local offline mirror first (see pluginManagement note above)
+        maven { url = uri("file:///home/hatch/workspace/superteam/long-tail-seeker/local-maven") }
         google()
         mavenCentral()
     }
