@@ -5,10 +5,11 @@ Majors apps show you the top 100. TailScope watches the other 17,900 —
 discovery, wallet dust-scan and alerts for obscure Solana tokens, powered
 by CoinGecko's coverage and signed in with your Solana wallet.
 
-> Status: Day-1 scaffold. Scaffolded from the official Solana Mobile
-> `kotlin-compose-minimal` template (native Kotlin + Jetpack Compose +
-> Seeker Connect / Mobile Wallet Adapter). Wallet connect + sign-message
-> flow is wired; CoinGecko features are under construction.
+> Status: Phase 2 — full v1 feature set built. Scaffolded from the
+> official Solana Mobile `kotlin-compose-minimal` template (native
+> Kotlin + Jetpack Compose + Seeker Connect / Mobile Wallet Adapter).
+> Discover feed, token detail, watchlist with price alerts, and the
+> wallet dust scan are implemented; see the sections below.
 
 ## Setup
 
@@ -38,28 +39,42 @@ cp .env.example .env
 
 ## How CoinGecko API is used
 
-_(Placeholder — being built.)_
+TailScope exists to surface CoinGecko's long-tail coverage on a phone.
+The app never calls CoinGecko directly: every request goes to the
+**TailScope proxy** (see "Key hygiene" below), which forwards a
+whitelist of Pro API endpoints. Exact endpoints used by the app
+(`app/src/main/java/com/tailscope/data/CoinGeckoClient.kt`):
 
-TailScope exists to surface CoinGecko's long-tail coverage on a phone:
+- `GET /coins/markets` — deep paging (`per_page=250`, pages 1–8) to
+  build the long-tail discovery feed, filtered client-side to
+  market-cap ranks **100–2,000**; rows are cached in Room and rendered
+  with their 7-day sparklines.
+- `GET /global` — global market-cap / BTC-dominance header strip on
+  the Discover screen.
+- `GET /search/trending` — trending coin ids shown on Discover.
+- `GET /search` — full search across CoinGecko's catalog (this is how
+  obscure long-tail tokens are findable by name/symbol).
+- `GET /coins/{id}` — token detail: price, market cap, rank, ATH,
+  supply, description, embedded 7-day sparkline.
+- `GET /coins/{id}/market_chart` — 7-day price series drawn as the
+  detail-screen chart.
+- `GET /simple/price` — batch price checks for the watchlist and the
+  hourly WorkManager price-alert pass.
+- `GET /onchain/simple/networks/solana/token_price/{addresses}` —
+  prices Solana tokens **by mint address**; this powers the wallet
+  dust scan, valuing SPL tokens that portfolio apps don't list.
 
-- `GET /coins/markets` with deep paging (market-cap ranks ~100–2,000) for
-  the long-tail discovery feed
-- `GET /search/trending` and `GET /search` for discovery and search
-- `GET /coins/{id}` and `GET /coins/{id}/market_chart` for token detail
-  screens and sparklines
-- `GET /simple/token_price/solana` (by contract/mint address) to price
-  obscure SPL tokens found in the connected wallet ("dust scan")
-- `GET /global` for the market header strip
-
-**Key hygiene:** the CoinGecko API key never ships in the APK and is never
-committed to this repo. The app calls a small TailScope proxy/backend we
-control; the proxy holds the key (see `COINGECKO_API_KEY` in
-`.env.example`) and forwards requests to CoinGecko. CoinGecko is
-attributed wherever its data is shown.
+**Key hygiene:** the CoinGecko API key never ships in the APK and is
+never committed to this repo. The app is built with only a proxy base
+URL (`PROXY_BASE_URL` BuildConfig field, Gradle property
+`tailscope.proxyBaseUrl`, default `http://10.0.2.2:8787/`). The proxy
+(`proxy/` in the project workspace) holds the key in its environment,
+adds the `x-cg-pro-api-key` header, whitelists only the endpoints
+above, and caches briefly (markets 60 s) to protect the rate limit.
+CoinGecko is attributed ("Data by CoinGecko") on every screen that
+shows its data.
 
 ## How Solana Mobile is used
-
-_(Placeholder — wallet flow already wired from the template.)_
 
 - Scaffolded from the official `kotlin-compose-minimal` Solana Mobile
   template via `npx solana-mobile@latest create`.
@@ -72,10 +87,22 @@ _(Placeholder — wallet flow already wired from the template.)_
   - `app/src/main/java/com/tailscope/MainViewModel.kt` — configures
     `SeekerConnect` (`DappIdentity`, `solana:devnet`), connect,
     sign-message, disconnect, authorization restore/cache.
-  - `app/src/main/java/com/tailscope/MainActivity.kt` — the
-    `SeekerConnectButton` + `SeekerConnectDialogs` Compose UI.
-- No transactions are sent in v1: sign-in + sign-message only. The wallet
-  address is the user's identity; watchlist data stays local-first.
+  - `app/src/main/java/com/tailscope/MainActivity.kt` — bottom-nav app
+    shell (Discover / Watchlist / Wallet tabs) hosting the
+    `SeekerConnectButton` + `SeekerConnectDialogs` Compose UI on the
+    Wallet tab.
+- The connected wallet address is more than an identity: the **dust
+  scan** (`data/SolanaRpc.kt`) reads the wallet's SPL token accounts
+  and native SOL balance from public Solana mainnet RPC
+  (`getTokenAccountsByOwner`, `getBalance`) and prices every mint
+  through CoinGecko's onchain token-price endpoint — a Solana-native
+  feature that only makes sense with a mobile wallet connected.
+- No transactions are sent in v1: sign-in + sign-message only.
+  Watchlist and cached market data stay local-first in Room.
+- Known template leftover: the dApp identity URI in `MainViewModel.kt`
+  is still the template placeholder `https://yourdapp.com`; it must be
+  replaced with a real domain + hosted Digital Asset Links file before
+  submission (tracked for Phase 3).
 
 ## Screenshots
 
