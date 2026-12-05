@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -147,8 +148,12 @@ fun TokenDetailScreen(
                 val d = state.detail
                 LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                     item {
-                        Text("${d.name} (${d.symbol.uppercase()})",
-                            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TokenIcon(d.symbol, d.image, sizeDp = 40)
+                            Spacer(Modifier.width(12.dp))
+                            Text("${d.name} (${d.symbol.uppercase()})",
+                                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        }
                         Text(formatUsd(d.currentPrice), style = MaterialTheme.typography.headlineMedium)
                         Text("24h ${formatPct(d.priceChange24hPct)}",
                             color = if ((d.priceChange24hPct ?: 0.0) >= 0) UpColor else DownColor)
@@ -314,9 +319,11 @@ fun DustScanSection(
                 holdings.forEach { h ->
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column {
+                        TokenIcon(h.label, h.image, sizeDp = 32)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
                             Text(h.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                             Text("%,.4f".format(h.amount), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -20,20 +20,59 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.tailscope.data.CoinMarket
 import com.tailscope.data.formatPct
 import com.tailscope.data.formatUsd
 
 val UpColor = Color(0xFF2E9E5B)
 val DownColor = Color(0xFFD64545)
+
+/**
+ * Token icon: CoinGecko image via Coil when a URL is available, with the
+ * letter-avatar as the loading/error/no-URL fallback.
+ */
+@Composable
+fun TokenIcon(symbol: String, imageUrl: String?, sizeDp: Int = 36) {
+    var failed by remember(imageUrl) { mutableStateOf(false) }
+    if (imageUrl.isNullOrBlank() || failed) {
+        Box(
+            modifier = Modifier
+                .size(sizeDp.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = symbol.take(3).uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    } else {
+        AsyncImage(
+            model = imageUrl,
+            contentDescription = "$symbol icon",
+            onError = { failed = true },
+            modifier = Modifier
+                .size(sizeDp.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+        )
+    }
+}
 
 @Composable
 fun Attribution(modifier: Modifier = Modifier) {
@@ -86,18 +125,7 @@ fun CoinRow(
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = coin.symbol.take(3).uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+        TokenIcon(coin.symbol, coin.image)
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(

@@ -129,14 +129,21 @@ class TailScopeRepository(context: Context) {
         // SPL token accounts, priced by mint via the proxy's onchain endpoint
         val accounts = runCatching { solana.tokenAccounts(ownerAddress) }.getOrDefault(emptyList())
         val prices = runCatching { api.solanaTokenPrices(accounts.map { it.mint }) }.getOrDefault(emptyMap())
+        // Names/symbols/icons by mint (CoinGecko onchain token info); graceful
+        // fallback to the truncated mint when a token is unknown.
+        val infos = runCatching { api.solanaTokenInfos(accounts.map { it.mint }) }.getOrDefault(emptyMap())
         for (acct in accounts) {
             val price = prices[acct.mint]
+            val info = infos[acct.mint]
             holdings += Holding(
                 mint = acct.mint,
-                label = shortAddress(acct.mint),
+                label = info?.takeIf { it.name.isNotBlank() }
+                    ?.let { "${it.name} (${it.symbol.uppercase()})" }
+                    ?: shortAddress(acct.mint),
                 amount = acct.uiAmount,
                 priceUsd = price,
                 valueUsd = price?.let { it * acct.uiAmount },
+                image = info?.image,
             )
         }
         return holdings.sortedByDescending { it.valueUsd ?: -1.0 }

@@ -19,3 +19,4 @@ local.properties
 # TailScope additions
 .env
 __pycache__/
+.kotlin/

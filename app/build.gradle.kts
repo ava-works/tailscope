@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.ksp)
 }
+
+// Release signing material lives OUTSIDE this repo (never committed):
+//   ../release/signing-passwords.txt  (storePassword/keyPassword/keyAlias/storeFile)
+//   ../release/tailscope-release.jks
+// If the file is absent, the release build stays unsigned.
+val tailScopeSigningFile = File(rootDir, "../release/signing-passwords.txt")
+val tailScopeSigning = Properties().apply {
+    if (tailScopeSigningFile.exists()) {
+        tailScopeSigningFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseSigning = tailScopeSigningFile.exists()
 
 android {
     namespace = "com.tailscope"
@@ -25,8 +39,25 @@ android {
         buildConfigField("String", "PROXY_BASE_URL", "\"$proxyBaseUrl\"")
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = File(
+                    tailScopeSigningFile.parentFile,
+                    tailScopeSigning.getProperty("storeFile")
+                )
+                storePassword = tailScopeSigning.getProperty("storePassword")
+                keyAlias = tailScopeSigning.getProperty("keyAlias")
+                keyPassword = tailScopeSigning.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -59,6 +90,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.multimult)
     implementation(libs.okhttp)
+    implementation(libs.coil.compose)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)

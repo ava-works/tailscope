@@ -41,6 +41,15 @@ data class Holding(
     val priceUsd: Double?,
     val valueUsd: Double?,
     val isNativeSol: Boolean = false,
+    val image: String? = null,
+)
+
+/** Token identity info from CoinGecko's onchain multi-token endpoint. */
+data class TokenInfo(
+    val address: String,
+    val name: String,
+    val symbol: String,
+    val image: String?,
 )
 
 /** A triggered price alert, returned by the repository alert check. */

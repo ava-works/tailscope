@@ -140,6 +140,36 @@ class CoinGeckoClient(
         return out
     }
 
+    /**
+     * Token identity (name / symbol / icon) for Solana mints, via the
+     * onchain multi-token endpoint (`GET /onchain/networks/solana/tokens/multi/{addresses}`).
+     * Best-effort: any failure returns what was fetched so far (possibly empty).
+     */
+    suspend fun solanaTokenInfos(addresses: List<String>): Map<String, TokenInfo> {
+        if (addresses.isEmpty()) return emptyMap()
+        val out = mutableMapOf<String, TokenInfo>()
+        for (chunk in addresses.chunked(30)) {
+            runCatching {
+                val csv = chunk.joinToString(",")
+                val data = JSONObject(get("onchain/networks/solana/tokens/multi/$csv"))
+                    .optJSONArray("data") ?: return@runCatching
+                for (i in 0 until data.length()) {
+                    val attrs = data.optJSONObject(i)?.optJSONObject("attributes") ?: continue
+                    val addr = attrs.optString("address", "")
+                    if (addr.isNotEmpty()) {
+                        out[addr] = TokenInfo(
+                            address = addr,
+                            name = attrs.optString("name", ""),
+                            symbol = attrs.optString("symbol", ""),
+                            image = attrs.optString("image_url", "").takeIf { it.isNotEmpty() },
+                        )
+                    }
+                }
+            }
+        }
+        return out
+    }
+
     companion object {
         fun parseMarkets(arr: JSONArray): List<CoinMarket> = (0 until arr.length()).mapNotNull { i ->
             val o = arr.optJSONObject(i) ?: return@mapNotNull null
