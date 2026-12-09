@@ -5,11 +5,22 @@ Majors apps show you the top 100. TailScope watches the other 17,900 —
 discovery, wallet dust-scan and alerts for obscure Solana tokens, powered
 by CoinGecko's coverage and signed in with your Solana wallet.
 
-> Status: Phase 2 — full v1 feature set built. Scaffolded from the
-> official Solana Mobile `kotlin-compose-minimal` template (native
-> Kotlin + Jetpack Compose + Seeker Connect / Mobile Wallet Adapter).
-> Discover feed, token detail, watchlist with price alerts, and the
-> wallet dust scan are implemented; see the sections below.
+> Status: **v1.0 release ready** — scaffolded from the official Solana
+> Mobile `kotlin-compose-minimal` template (native Kotlin + Jetpack
+> Compose + Seeker Connect / Mobile Wallet Adapter). Discover feed,
+> token detail, watchlist with price alerts, and the wallet dust scan
+> are implemented; dApp identity is `https://ava-works.github.io/tailscope/`
+> with a hosted Digital Asset Links file, and the signed release APK is
+> built against the live public proxy. See the sections below.
+
+## Download
+
+- **Release APK (v1.0):** https://github.com/ava-works/tailscope/releases/tag/v1.0
+  (`tailscope-release.apk`, ~1.7 MB, signed) — install on a Seeker,
+  Android device, or emulator; it talks to the public proxy, no key
+  or setup needed.
+- **Demo video (≤3 min):** _to be added before submission — see
+  `demo-kit.md` in the project workspace for the shooting script._
 
 ## Setup
 
@@ -99,10 +110,9 @@ shows its data.
   feature that only makes sense with a mobile wallet connected.
 - No transactions are sent in v1: sign-in + sign-message only.
   Watchlist and cached market data stay local-first in Room.
-- Known template leftover: the dApp identity URI in `MainViewModel.kt`
-  is still the template placeholder `https://yourdapp.com`; it must be
-  replaced with a real domain + hosted Digital Asset Links file before
-  submission (tracked for Phase 3).
+- dApp identity is `https://ava-works.github.io/tailscope/` with a
+  hosted Digital Asset Links file (`docs/.well-known/assetlinks.json`,
+  fingerprint matches the release signing cert).
 
 ## Screenshots
 
