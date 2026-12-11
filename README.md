@@ -114,6 +114,16 @@ shows its data.
   hosted Digital Asset Links file (`docs/.well-known/assetlinks.json`,
   fingerprint matches the release signing cert).
 
+## Demo video
+
+[▶ TailScope demo (2:21)](https://github.com/ava-works/tailscope/releases/download/v1.0/tailscope-demo.mp4)
+— Discover feed, token detail, Seeker Connect wallet authorization,
+sign-message, dust scan, and a watchlist price alert, recorded on an
+Android emulator with Solana Mobile's Fake Wallet as the MWA counterparty
+(on a real Seeker this is the Seed Vault wallet).
+
 ## Screenshots
 
-_(Placeholder — 2–4 screenshots/GIFs to be added before submission.)_
+| Discover | Token detail | Wallet + dust scan | Watchlist alert |
+|---|---|---|---|
+| ![Discover feed](docs/screenshots/s1-discover.png) | ![Token detail](docs/screenshots/s2-detail.png) | ![Wallet dust scan](docs/screenshots/s3-dust.png) | ![Watchlist alert](docs/screenshots/s4-watchlist.png) |
